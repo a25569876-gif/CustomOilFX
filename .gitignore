@@ -221,3 +221,31 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# CustomOilFX local assets, evidence, and deployment artifacts
+/local/
+/private/
+/references/
+/evidence/
+/captures/
+/backups/
+/generated-assets/
+/test-library/
+/releases/
+/run-*/
+.overtone/
+*.[dD][dD][sS]
+*.[dD][xX][iI][lL]
+*.[dD][xX][bB][cC]
+*.[gG][lL][bB]
+*.[gG][lL][tT][fF]
+*.[fF][bB][xX]
+*.[pP][mM][xX]
+*.[pP][nN][gG]
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[zZ][iI][pP]
+*.7[zZ]
+*.[rR][aA][rR]
+*.[dD][lL][lL]
+*.[eE][xX][eE]
