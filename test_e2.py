@@ -67,3 +67,57 @@ class HighlightTests(unittest.TestCase):
     def test_missing_control(self):
         with self.assertRaises(ValueError):
             measure(self.base, self.signal, self.base, self.regions % 3)
+
+    def test_five_bright_pixels_below_p99(self):
+        self.assertEqual(np.count_nonzero(self.regions == 3), 1975)
+        sample = self.signal.copy()
+        sample[0, :5] += 30
+        report = measure(self.base, sample, self.base, self.regions)
+        self.assertEqual(report["outside_p99"], 0)
+        self.assertEqual(report["outside_pixels"], 5)
+        self.assertEqual(report["outside_largest"], 5)
+        self.assertEqual(report["outside_max"], 30)
+        self.assertEqual(report["result"], "REJECT")
+
+    def test_sparse_leaks(self):
+        for count, change in [(1, 6), (5, 4), (5, -4)]:
+            with self.subTest(count=count, change=change):
+                sample = self.signal.copy()
+                sample[0, :2 * count:2] += change
+                report = measure(self.base, sample, self.base, self.regions)
+                self.assertEqual(report["outside_largest"], 1)
+                self.assertEqual(report["result"], "REJECT")
+
+    def test_thin_seams(self):
+        for step in (0, 1):
+            for change in (-4, 4):
+                sample = self.signal.copy()
+                indices = np.arange(3)
+                sample[indices, indices * step] += change
+                report = measure(self.base, sample, self.base, self.regions)
+                self.assertEqual(report["outside_largest"], 3)
+                self.assertEqual(report["result"], "REJECT")
+
+    def test_tolerated_noise_and_ignored_pixels(self):
+        sample = self.signal.copy()
+        sample[self.regions == 0] += 30
+        sample[0, :8:2] += 5
+        sample[1, :5] += 3
+        report = measure(self.base, sample, self.base, self.regions)
+        self.assertEqual(report["outside_pixels"], 4)
+        self.assertEqual(report["result"], "SIGNAL")
+
+    def test_sparse_off_seam(self):
+        after = self.base.copy()
+        after[0, :3] += 4
+        report = measure(self.base, self.signal, after, self.regions)
+        self.assertEqual(report["off_drift_p99"], 0)
+        self.assertTrue(report["outside_off"]["exceeded"])
+        self.assertEqual(report["result"], "BLOCKED")
+
+    def test_rgb_roundoff_at_limit(self):
+        sample = self.signal.copy()
+        sample[self.regions == 3] += 3 + 3e-14
+        report = measure(self.base, sample, self.base, self.regions)
+        self.assertEqual(report["outside_pixels"], 0)
+        self.assertEqual(report["result"], "SIGNAL")

@@ -4,6 +4,8 @@
 
 ## 重現本輪
 
+E2-R01 已完成離線修正。執行 `python3 -m unittest -v test_e2.HighlightTests.test_five_bright_pixels_below_p99` 可重跑 5／1,975 案例。判讀時一起查看 `outside_p99`、`outside_max`、`outside_pixels`、`outside_largest`、`outside_exceeded` 和對照統計 `outside_off`。只有標籤 3 會接受外溢檢查，須事先標記細縫外側。實機接縫仍待驗。
+
 在專案根目錄以 Python 3.12.14 執行。影像測試使用 NumPy 2.3.5、SciPy 1.17.0 與 Pillow 13.0.0。
 
 ```sh
