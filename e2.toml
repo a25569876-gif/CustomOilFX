@@ -1,0 +1,46 @@
+# Research fragment only. Body/* and R3.dds require verified local bindings.
+[option.OilStudy]
+choices = ["Original", "W0", "Oil0", "G35", "G85"]
+default = "Original"
+
+[finish.StudyW0]
+when = "OilStudy is W0 and Sexy is off"
+where = "skin"
+on = ["Body/*"]
+mask = "R3.dds"
+like = "wet"
+strength = 1.0
+darken = 0.0
+mirror = 0.0
+
+[finish.StudyOil0]
+when = "OilStudy is Oil0 and Sexy is off"
+where = "skin"
+on = ["Body/*"]
+mask = "R3.dds"
+like = "oil"
+strength = 1.0
+darken = 0.0
+mirror = 0.0
+
+[finish.StudyG35]
+when = "OilStudy is G35 and Sexy is off"
+where = "skin"
+on = ["Body/*"]
+mask = "R3.dds"
+like = "oil"
+strength = 1.0
+darken = 0.0
+mirror = 0.0
+shine.gloss = 0.35
+
+[finish.StudyG85]
+when = "OilStudy is G85 and Sexy is off"
+where = "skin"
+on = ["Body/*"]
+mask = "R3.dds"
+like = "oil"
+strength = 1.0
+darken = 0.0
+mirror = 0.0
+shine.gloss = 0.85

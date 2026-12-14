@@ -30,3 +30,12 @@ W0 的高亮端隨膚色回升，亮峰與周圍皮膚的對比仍未顯示可�
 - 交接建議以 O（無實驗 Finish）、W0（Wet、`darken=0.0`）及 Oil0（Oil、`darken=0.0`）做離線比較。Oil0 為待驗正對照。W0 和 Oil0 的預設材質可能同時改變多個參數，單一參數因果比較需從同一基準建立。
 - `shine.gloss` 是優先變因，`crisp`、`strength`、`mirror`、`fresnel`、光澤色調與遮罩等條件需固定並記錄。候選選定前核對實際版本、參數合法值、覆寫語義及格式。交接記載 `26.1212.1` 與 format 82，現行環境版本仍需核對，官方未公開的預設維持未知。 [Native Finish](https://tonewright.dev/finishes.html) · [描述規格](https://tonewright.dev/description.html#finishes) · [發行紀錄](https://tonewright.dev/whats-new.html)
 - 交接記載 Timbre 材質預覽可初篩光澤、Gloss、Crisp 和 Strength。DDS 遮罩、場景反射、Normalmap 與自訂圖片光澤的驗收需另有對應證據。初始化未開啟 Timbre 或遊戲。
+
+## 2026-12-14 B12-E2 離線研究
+
+官方網站直連回傳 HTTP 403，改從 Tonewright 官方網站原始碼查閱同一版文件。CNAME 指向 tonewright.dev。該版文件適用 Timbre／Overtone 26.1212.1。描述範例仍有 format 77，片段不設定宿主格式，沿用交接的 format 82 作待核對基準。[Finish 指南](https://github.com/tonewright/tonewright.github.io/blob/6ba1fa8c5d7b705328588b7cdf5c4f1866c48e79/finishes.html) · [描述規格](https://github.com/tonewright/tonewright.github.io/blob/6ba1fa8c5d7b705328588b7cdf5c4f1866c48e79/description.html) · [發行紀錄](https://github.com/tonewright/tonewright.github.io/blob/6ba1fa8c5d7b705328588b7cdf5c4f1866c48e79/whats-new.html)
+
+- Oil 的光澤偏暖且銳利，Wet 偏柔並帶邊緣光。預設 mirror 分別為 0.3 和 0.5。為隔離場景反射與底色暗化，本輪兩者都固定 mirror、darken 為 0，strength 為 1。W0 是本輪受控重建，與 E1 原件的一致性待查。
+- [研究片段](e2.toml) 用單一選項切換五態。Original 關閉全部實驗 Finish。W0 與 Oil0 切換預設材質。G35 和 G85 同以 Oil 為基準，材質欄位只覆寫 shine.gloss，分別取 0.35 與 0.85，涵蓋寬柔與較集中亮峰，避開 0、1 極端。官方說明覆寫只改指定鍵，保留 Oil 的色調、coat、crisp、fresnel 及其他繼承項。預設 Gloss 數值未知。crisp 控制邊緣硬度，fresnel 影響正視光澤，blend 預設 add。
+- where 限 skin，on 限部件，遮罩紅色通道控制覆蓋量。官方明列缺 UV 時會忽略遮罩，必須先確認 UV 和 Runtime 警告。Timbre 模型至多顯示四層 Finish，其中兩層發亮，無法呈現遮罩或場景反射。實機每部件上限八層，整合時須核對總數。
+- 未取得歷史 Oil、C3／C5 及 E1 原圖。Oil0 保留為待驗正對照，現階段無證據可排定 G35 與 G85 的實機優劣。合成亮峰僅驗證偵測器。詳見[驗收結果](ACCEPTANCE.md)與[接續條件](HANDOFF.md)。

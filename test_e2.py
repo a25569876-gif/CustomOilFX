@@ -1,0 +1,69 @@
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from highlight import luminance, measure
+from verify_e2 import check_mask, validate
+
+
+class FragmentTests(unittest.TestCase):
+    def test_fragment(self):
+        text = Path(__file__).with_name("e2.toml").read_text()
+        validate(tomllib.loads(text))
+        for key, replacement in [('default = "Original"', 'default = "G35"'),
+                                 ("Sexy is off", "Missing is on"),
+                                 ('"R3.dds"', '"../R3.dds"'), ('"Body/*"', '"*"'),
+                                 ("0.85", "0.35"), ("mirror = 0.0", "mirror = true"),
+                                 ("OilStudy is W0", "OilStudy is Oil0")]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                validate(tomllib.loads(text.replace(key, replacement, 1)))
+
+    def test_mask(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "R3.dds"
+            path.write_bytes(b"wrong")
+            with self.assertRaisesRegex(ValueError, "digest"):
+                check_mask(directory)
+            path.rename(path.with_suffix(".other"))
+            path.symlink_to(path.with_suffix(".other"))
+            with self.assertRaisesRegex(ValueError, "Linked"):
+                check_mask(directory)
+
+
+class HighlightTests(unittest.TestCase):
+    def setUp(self):
+        y, x = np.indices((64, 64))
+        radius = np.hypot(x - 32, y - 32)
+        self.regions = np.select([radius < 10, radius < 20, radius > 26], [1, 2, 3])
+        self.base = 110 + x // 4
+        self.signal = self.base + np.rint(30 * np.exp(-radius**2 / 18))
+
+    def test_png(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "sample.png"
+            Image.fromarray(self.signal.astype("uint8")).convert("RGB").save(path)
+            result = measure(self.base, luminance(path), self.base + 1, self.regions)
+            self.assertEqual(result["result"], "SIGNAL")
+
+    def test_false_positives(self):
+        spike = self.base.copy()
+        spike[32, 32] = 250
+        for sample in [self.base, self.base - 15, self.base + 12, spike,
+                       self.base + 20 * (self.regions == 1),
+                       self.signal + 8 * (self.regions == 3),
+                       np.where(self.regions == 1, 255, self.signal),
+                       self.base - 15 * (self.regions == 2)]:
+            result = measure(self.base, sample, self.base, self.regions)
+            self.assertEqual(result["result"], "REJECT", result)
+
+    def test_drift(self):
+        result = measure(self.base, self.signal, self.base + 6, self.regions)
+        self.assertEqual(result["result"], "BLOCKED")
+
+    def test_missing_control(self):
+        with self.assertRaises(ValueError):
+            measure(self.base, self.signal, self.base, self.regions % 3)
