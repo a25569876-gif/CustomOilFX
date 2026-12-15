@@ -1,0 +1,9 @@
+{
+  "schema": "synthetic-grid-1",
+  "mesh": {"main": {"component": {"0": {"runs": [
+    {"piece": "candidate", "at": [0, 3]},
+    {"piece": "excluded", "at": [3, 3]}
+  ]}}}},
+  "uv0_cells": [[0, 0], [2, 2], [3, 3], [0, 0], [2, 0], [0, 2]],
+  "size": 8
+}

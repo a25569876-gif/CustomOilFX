@@ -5,12 +5,28 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy.ndimage import minimum_filter
 
+from body_mask import envelope
 from highlight import luminance, measure
 from verify_e2 import check_mask, validate
 
 
 class FragmentTests(unittest.TestCase):
+    def test_envelope_reference(self):
+        rng = np.random.default_rng(86)
+        for size in (2, 5, 8, 16, 32):
+            for cap in (1, 0.25, 0.125):
+                for trial in range(10):
+                    with self.subTest(size=size, cap=cap, trial=trial):
+                        grid = rng.random((size, size))
+                        grid[0, 0] = 0
+                        expected = grid.copy()
+                        for _ in range(int(1 / cap)):
+                            low = minimum_filter(expected, size=3, mode="wrap")
+                            expected = np.minimum(expected, low + cap)
+                        np.testing.assert_array_equal(envelope(grid.tolist(), cap), expected)
+
     def test_fragment(self):
         text = Path(__file__).with_name("e2.toml").read_text()
         validate(tomllib.loads(text))
@@ -28,8 +44,21 @@ class FragmentTests(unittest.TestCase):
             path.write_bytes(b"wrong")
             with self.assertRaisesRegex(ValueError, "digest"):
                 check_mask(directory)
-            path.rename(path.with_suffix(".other"))
-            path.symlink_to(path.with_suffix(".other"))
+            path.with_suffix(".other").hardlink_to(path)
+            with self.assertRaisesRegex(ValueError, "isolated"):
+                check_mask(directory)
+
+    def test_mask_symlink(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "R3.dds"
+            target = path.with_suffix(".other")
+            target.write_bytes(b"wrong")
+            try:
+                path.symlink_to(target)
+            except OSError as exc:
+                if getattr(exc, "winerror", None) != 1314:
+                    raise
+                self.skipTest("Windows 未授予建立符號連結的權限")
             with self.assertRaisesRegex(ValueError, "Linked"):
                 check_mask(directory)
 

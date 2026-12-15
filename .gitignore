@@ -249,3 +249,26 @@ __marimo__/
 *.[rR][aA][rR]
 *.[dD][lL][lL]
 *.[eE][xX][eE]
+
+# 新增路徑預設隔離。僅開放已審查的根目錄文字檔與指定合成夾具。
+/*
+!/.gitignore
+!/AGENTS.md
+!/README.md
+!/HANDOFF.md
+!/ACCEPTANCE.md
+!/RESEARCH_LOG.md
+!/DEVELOPMENT_STATUS.md
+!/e2.toml
+!/highlight.py
+!/verify_e2.py
+!/preflight.py
+!/test_preflight.py
+!/test_e2.py
+!/body_mask.py
+!/test_body_mask.py
+!/tests/
+/tests/*
+!/tests/fixtures/
+/tests/fixtures/*
+!/tests/fixtures/body_synthetic.json
