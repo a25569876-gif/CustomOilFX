@@ -5,7 +5,7 @@
 ## 1. 研發範圍與技術路線
 - **唯一目標**：打造《鳴潮》DX12 的**通用原生油光模組**。
 - **原生技術優先**：優先採用官方支援的 **Timbre／Overtone Native Finish、原生選項與 DDS 遮罩**。**嚴禁依賴** WWMI、XXMI、RabbitFX、KatFX 或 ShaderRegex 注入。
-- **專案邊界**：`CustomOilFX` 獨立於 Overtone Mod Studio（OMS）與本機歷史研究庫。候選、研究紀錄與提交僅限於本專案（預設分支：`feature/CustomOilFX`），跨專案資產移轉與整合需有明確授權。
+- **專案與分支邊界**：`CustomOilFX` 獨立於 Overtone Mod Studio（OMS）與本機歷史研究庫。直接於當前檢出的工作分支進行開發與提交，無需額外建立新分支；跨專案資產移轉與整合需有明確授權。
 - **啟動與單一目標原則**：開始前必須先讀取 `RESEARCH_LOG.md`、`ACCEPTANCE.md` 與 `HANDOFF.md`。每輪維持單一目標，優先重用已核驗證據，自行完成範圍內可執行的離線研究、測試及修正；結束時必須更新結論、已知問題、驗收結果與下一輪入口。
 
 ## 2. 資產隔離與版控紅線
