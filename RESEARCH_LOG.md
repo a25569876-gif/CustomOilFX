@@ -65,3 +65,9 @@ W0 的高亮端隨膚色回升，亮峰與周圍皮膚的對比仍未顯示可�
 ## B12-E2 本機驗收準備
 
 新增唯讀 preflight.py，從獨立封存雜湊核對兩份來源並比對候選描述。15 項離線測試通過，含三項新增的合成測試，涵蓋唯讀、額外 Oil、選項變動及三份基準漂移。測試以合成內容替代雜湊輸入，實際原版 R3、Windows 宿主與官方 MCP 維持 BLOCKED。
+
+## 冰露均光通用化第 3、4 項
+
+基底 ba28591。以 git ls-remote 與 git ls-tree、git grep 核對 feature/icedew-universal-v1、main（同基底）及 work（963aca4），未找到 IceDew-Core-01、珂萊塔 RC2、Lupa-IceDew-01／RC1 或 qingxiao 的具名資料。露帕規格取自任務交接，零起算組合鍵僅供合成測試。
+
+沿用 body_mask.py。已分開標記的皮膚和非皮膚共用 UV 格時，重疊格會被排除，完全重疊會失去全部效果。若混合材質整段都標成 candidate，取樣器無從辨別衣物，可能誤亮。未確認分區前不可把整段當皮膚。

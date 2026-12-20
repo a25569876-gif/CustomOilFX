@@ -272,3 +272,5 @@ __marimo__/
 !/tests/fixtures/
 /tests/fixtures/*
 !/tests/fixtures/body_synthetic.json
+
+!/test_icedew.py
