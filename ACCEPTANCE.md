@@ -69,3 +69,7 @@ Python 3.12.14，python -B -m unittest -v test_icedew 為 3/3 PASS，全套 28/2
 - PASS 縮減回歸。python -B icedew_offline/verify.py 重建珂萊塔 RC2、露帕 RC1 規則，核對索引 3／14、16／56 列鍵與保存旗標、部分顯示條件。無逐列前後摘要。
 - PASS 全套 python -B -m unittest 33/33，含 4 項縮減回歸與反例、新增 1 項合成 plan 測試及原有 28 項。合成測試涵蓋三個輸入各自漂移與露帕誤開全域同步。
 - BLOCKED 原件 plan、官方唯讀 MCP 與 qingxiao 相容性，缺原件、可核驗介面及材質與 UV 證據。編譯、載入、繪製、實機影像和回復 NOT RUN。
+
+## 清宵離線預覽（11e87b8 加本輪程式）
+
+Python 3.12.14。依 QINGXIAO.md 三命令重跑，縮減回歸 16／56 列、清宵獨立 8/8、全套 41/41 PASS。原先全套僅發現 33 項，加入套件入口後已包含清宵。合成規約涵蓋四模式、八樣式、強度 0–10 整數及 0.5，另測非法值和摘要異動。獨立解析預覽核對未知部件交集與新模式既有層全關。真實遮罩 BLOCKED，實機 NOT RUN。

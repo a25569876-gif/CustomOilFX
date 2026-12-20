@@ -1,13 +1,14 @@
 """重建縮減資料可驗證的規則，保留原始 plan 的雜湊限制。"""
+import argparse
 import itertools
 import json
 from pathlib import Path
 import tomllib
 
 if __package__:
-    from . import carlotta_core, lupa_core
+    from . import carlotta_core, lupa_core, qingxiao_preview
 else:
-    import carlotta_core, lupa_core
+    import carlotta_core, lupa_core, qingxiao_preview
 
 MODES = {
     'carlotta': ['冰露油亮', '關閉', '沿用舊版', '冰露均光'],
@@ -77,12 +78,24 @@ def review_qingxiao(q):
         raise ValueError('新增材質或 UV 證據需另行審查')
     if not {'OilStrength', 'OilStyle'} <= set(q['controls']):
         raise ValueError('既有油光控制項異動')
-    return 'qingxiao: 43 review, 0 approved, BLOCKED (material masks, UV, Oil controls)'
+    result = qingxiao_preview.preview(q, load('qingxiao_review'))
+    return (f"qingxiao: 43 review, 0 approved, {result['status']} (ID 21 skin mask pending), "
+            f"{len(result['unknown_with_overlap'])} parts with unknown material and UV0 overlap")
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--preview', action='store_true', help='只輸出清宵預覽 JSON')
+    args = parser.parse_args()
     for character in MODES:
         data = load(character)
         verify(character, data)
-        print(character, len(data['matrix']), 'reduced baseline rows OK')
-    print(review_qingxiao(load('qingxiao')))
+        if not args.preview:
+            print(character, len(data['matrix']), 'reduced baseline rows OK')
+    q = load('qingxiao')
+    summary = review_qingxiao(q)
+    if args.preview:
+        print(json.dumps(qingxiao_preview.preview(q, load('qingxiao_review')),
+                         ensure_ascii=False, indent=2))
+    else:
+        print(summary)
