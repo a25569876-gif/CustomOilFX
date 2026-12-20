@@ -124,3 +124,82 @@ class PreviewTests(unittest.TestCase):
             audit[field][key] = value
             with self.subTest(field=field), self.assertRaises(ValueError):
                 check_audit(DATA, audit)
+
+
+class MirrorSimulation(unittest.TestCase):
+    def pair(self, labels=('skin', 'skin'), uv=((0, 0), (1, 0), (0, 1)), start=0):
+        left = list(zip(uv, [(1, 0, 0), (2, 1, 0), (3, 0, 1)]))
+        right = [(coord, (-x, y, z)) for coord, (x, y, z) in reversed(left)]
+        return [(start, 'm', labels[0], left), (start+1, 'm', labels[1], right)]
+
+    def run_groups(self, rows):
+        from .mirror import simulate
+        result = simulate(rows)
+        self.assertTrue(result)
+        for group in result:
+            self.assertEqual(group['decision'], 'review')
+            if group['issues']:
+                self.assertIsNone(group['consistent_class'])
+        return result
+
+    def test_same_class(self):
+        for label in ('skin', 'non_skin'):
+            group, = self.run_groups(self.pair((label, label)))
+            self.assertEqual(group['consistent_class'], label)
+            self.assertEqual(group['residual'], 0)
+
+    def test_conflict_and_unknown(self):
+        for label, reason in [('non_skin', 'conflict'), (None, 'unknown'), ('?', 'unknown')]:
+            group, = self.run_groups(self.pair(('skin', label)))
+            self.assertIn(reason, group['issues'])
+
+    def test_extra_overlap_between_mirror_pairs(self):
+        rows = self.pair() + self.pair(uv=((.1, .1), (.2, .1), (.1, .2)), start=2)
+        for group in self.run_groups(rows):
+            self.assertIn('extra_overlap', group['issues'])
+
+    def test_repeated_corner_preserves_uv(self):
+        rows = self.pair(uv=((0, 0), (0, 0), (1, 0)))
+        group, = self.run_groups(rows)
+        self.assertEqual(group['residual'], 0)
+        self.assertEqual(group['issues'], ['degenerate_uv'])
+        b = rows[1][3]
+        b[0], b[1] = (b[0][0], b[1][1]), (b[1][0], b[0][1])
+        self.assertIn('not_mirror', self.run_groups(rows)[0]['issues'])
+
+    def test_tolerance(self):
+        for delta in (7.69e-6, .00011):
+            rows = self.pair()
+            rows[1][3][0] = ((0, 1), (-3, delta, 1))
+            group, = self.run_groups(rows)
+            self.assertEqual('not_mirror' in group['issues'], delta > 1e-4)
+
+    def test_material_and_count(self):
+        a, b = self.pair()
+        for material in (None, 'other'):
+            group, = self.run_groups([a, (1, material, *b[2:])])
+            self.assertIn('material_unconfirmed', group['issues'])
+        for rows in ([a], [a, b, *self.pair(start=2)]):
+            self.assertIn('not_pair', self.run_groups(rows)[0]['issues'])
+        with self.assertRaises(ValueError):
+            self.run_groups([a, a])
+
+    def test_separate_pairs(self):
+        rows = self.pair(uv=((0, 0), (.3, 0), (0, .3)))
+        rows += self.pair(uv=((.8, .8), (.9, .8), (.8, .9)), start=2)
+        self.assertEqual([g['issues'] for g in self.run_groups(rows)], [[], []])
+
+
+class MirrorSummary(unittest.TestCase):
+    def test_local_summary_only(self):
+        from .qingxiao_preview import preview
+        q = json.loads((ROOT / 'qingxiao.json').read_text(encoding='utf8'))
+        result = preview(q, DATA)
+        summary = result['id21_mirror']
+        self.assertEqual(summary['source'], 'local_summary')
+        self.assertEqual(summary['occupied'], summary['multi_covered'])
+        self.assertGreater(summary['peak'], 2)
+        self.assertFalse(summary['alpha_identical'])
+        self.assertEqual(result['approved'], [])
+        with self.assertRaises(ValueError):
+            preview(q, dict(DATA, triangles=29670))

@@ -67,6 +67,14 @@ def preview(q, review):
 
     audit = json.loads(Path(__file__).with_name('qingxiao_audit.json').read_text(encoding='utf8'))
     static = check_audit(review, audit)
+    # 本機去識別量測摘要。雲端沒有原始角點，不重建分類。
+    mirror = dict(source='local_summary', pairs=14836, repeated_uv_pairs=22,
+                  x_plane=0, tolerance=1e-4, max_residual=7.69e-6,
+                  grid_size=1024, occupied=152186, multi_covered=152186,
+                  peak=6, extra_overlap_risk=True, alpha_identical=False,
+                  decision='review')
+    if review['triangles'] != 2 * mirror['pairs']:
+        raise ValueError('ID 21 三角形數與鏡像摘要不符')
     grids = review['uv0_centres']
     if grids.keys() != {'128', '256'}:
         raise ValueError('UV0 解析度缺漏或異動')
@@ -85,7 +93,7 @@ def preview(q, review):
     # 任一解析度命中就列出。未命中也不能推定安全，不合計逐對交集。
     hits = set().union(*overlaps.values())
     return {
-        'static_audit': static,
+        'static_audit': static, 'id21_mirror': mirror,
         'status': 'BLOCKED', 'approved': [],
         'review_only': [21], 'variants_to_review': review['diffuse_variants'],
         'distinct_materials': sorted(distinct), 'unknown_materials': unknown,

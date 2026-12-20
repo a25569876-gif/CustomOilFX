@@ -26,3 +26,9 @@ review_only 只列 21，三種變體分別待查。distinct_materials 列 27、2
 新增 qingxiao_audit.json。預覽的 static_audit.explicit_groups 按 piece.material 同名引用分組，18 件 14 組，unspecified_ids 為其餘 25 件。舊欄位 unknown_materials 與 unknown_with_overlap 保留原摘要的 40／33 件比較範圍，不能當作未指定引用數。不同引用仍無法證明執行時遮罩隔離，runtime_mask_isolation 保留 null。
 
 existing_counts 只算既有三模式，強度 0 沒有明寫停用條件。id21_square_edges 記錄正方形邊長，三張漫反射、法線及材質圖均 4096，lightmap 為 256。尺寸無法證明皮膚分區。
+
+## ID 21 鏡像 UV 離線模擬
+
+預覽 id21_mirror 僅列本機回報。執行 `python -B -m unittest -v icedew_offline.test_qingxiao_review.MirrorSimulation` 重跑合成案例。mirror.simulate 以排序後的精確 UV0 三角形分組，恰兩個不同面編號且同一已知材質才可判讀一致分類。以所有保留 UV 的一對一排列，取 X 反射後三角點最大歐氏距離的最小值，容差 1e-4。重複角點仍計殘差，退化面不判讀分類。
+
+不同 UV 組逐對做分離軸測試，連邊界接觸也保守標記。此法為小樣本二次時間模擬，不等同格心覆蓋重算，未模擬平鋪與過濾。跨材質、未知分類、衝突、額外重疊均不輸出一致分類。即使同類鏡像也只回報輸入標記一致，始終 review。

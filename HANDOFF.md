@@ -87,3 +87,5 @@ qingxiao 先按 source_sha256 對應版本，補部件 ID 對材質分段、皮�
 已整合 e45b913、1ccd254a。控制與逐對 UV0 摘要已到位，詳見 [預覽入口](icedew_offline/QINGXIAO.md)。下一輪先核對 ID 21 三種變體內部皮膚與非皮膚分區、混合區可分離性及遮罩取樣。43 件全數 review。雙角色逐列摘要缺口仍在。
 
 清宵最新顯式引用與控制統計見 QINGXIAO.md 的 static_audit。下一步仍需 ID 21 三變體內部分區與實際遮罩取樣證據，未放行任何部件。
+
+ID 21 鏡像摘要與小樣本模擬見 QINGXIAO.md。下一步需按變體核對鏡像兩側分類、額外覆蓋組及 alpha 差異，保留未知與衝突區。43 件仍 review。
