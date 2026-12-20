@@ -159,3 +159,84 @@ runs=[{piece="Body"},{piece="Face"},{piece="Hair"}]""".encode()
                 profile['verified_global_sync'] = True
                 with self.assertRaisesRegex(ValueError, 'global sync'):
                     core.plan(*inputs, profile)
+
+
+class FinishExport(unittest.TestCase):
+    def cli(self, *args):
+        import subprocess
+        import sys
+        return subprocess.run([sys.executable, '-B', '-m', 'icedew_offline.generate', *args],
+                              capture_output=True)
+
+    def test_roundtrip_and_rows(self):
+        import hashlib
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        import tomllib
+        from icedew_offline.verify import load
+        with TemporaryDirectory() as root:
+            for name, version in [('carlotta', 'RC2'), ('lupa', 'RC1')]:
+                folder = Path(root) / name
+                result = self.cli(name, '--export-dir', folder)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                stem = folder / (name + '-' + version)
+                raw = stem.with_suffix('.toml').read_bytes()
+                self.assertEqual(self.cli(name).stdout, raw)
+                data = load(name)
+                self.assertEqual(tomllib.loads(raw.decode()), {'finish': data['rules']})
+                report = json.loads(stem.with_suffix('.json').read_bytes())
+                self.assertEqual(report['toml_sha256'], hashlib.sha256(raw).hexdigest())
+                self.assertEqual(report['draw'], 'NOT RUN')
+                rows = report['rows']
+                expected = (set(product(['裸足', '高跟鞋'], range(4), range(2)))
+                            if name == 'carlotta' else set(product(range(-1, 13), (-1, 0), (0, 1))))
+                self.assertEqual({tuple(r['key']) for r in rows}, expected)
+                self.assertEqual(len(rows), len(expected))
+                for row in rows:
+                    first, second, sync = row['key']
+                    active = name == 'lupa' or second == 3
+                    rule = data['profile']['prefix'] + ('_Sync' if sync else '_Body')
+                    self.assertEqual(row['rules'], [rule] if active else [])
+                    if name == 'lupa':
+                        target = 'Body' if first == -1 else 'Body 3/Body NoNipples'
+                        self.assertEqual(row['show_hits'], [target])
+                        self.assertEqual(row['targets'], sorted(data['rules'][rule]['on']))
+                    elif not active:
+                        self.assertEqual(row['show_hits'], [])
+                    elif sync:
+                        self.assertIsNone(row['targets'])
+                        self.assertIsNone(row['show_hits'])
+                    else:
+                        part = 'Part 1.002' if first == '裸足' else 'Part 1.003'
+                        self.assertEqual(row['show_hits'], [part])
+                self.assertNotEqual(self.cli(name, '--export-dir', folder).returncode, 0)
+                self.assertEqual(stem.with_suffix('.toml').read_bytes(), raw)
+
+    def test_reject_unreviewed_and_incomplete(self):
+        from icedew_offline.generate import generate
+        from icedew_offline.verify import load
+        for args in [(), ('qingxiao',), ('lupa', '--export-dir', 'icedew_offline/no-export')]:
+            result = self.cli(*args)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, b'')
+        for name in ['carlotta', 'lupa']:
+            for key in ('profile', 'options', 'choices', 'matrix', 'mesh', 'rules'):
+                d = load(name)
+                del d[key]
+                with self.assertRaises(ValueError):
+                    generate(name, d)
+            d = load(name)
+            d['profile']['hashes'].clear()
+            with self.assertRaises(ValueError):
+                generate(name, d)
+
+    def test_wrong_toml_type_is_rejected(self):
+        from unittest.mock import patch
+        from icedew_offline import carlotta_core
+        from icedew_offline.generate import generate
+        from icedew_offline.verify import load
+        data = load('carlotta')
+        bad = carlotta_core.render(data['rules']).replace('darken = 0.0', 'darken = false')
+        with patch.object(carlotta_core, 'render', return_value=bad), self.assertRaises(ValueError):
+            generate('carlotta', data)

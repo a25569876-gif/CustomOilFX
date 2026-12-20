@@ -46,25 +46,59 @@ def verify(name, d):
         raise ValueError(f'{name} 同步範圍異動')
     inventory = core.scan(d)
     rules = core.build_rules(p, inventory, allow_global=name == 'carlotta')
-    if rules != d['rules'] or tomllib.loads(core.render(rules))['finish'] != d['rules']:
+    rendered = core.render(rules)
+    parsed = tomllib.loads(rendered)
+    # Python 的一般相等比較會混同 False、0、0.0。
+    baseline = json.dumps({'finish': d['rules']}, sort_keys=True)
+    if rules != d['rules'] or json.dumps(parsed, sort_keys=True) != baseline:
         raise ValueError(f'{name} 規則與快照不同')
     check_rows(name, d['matrix'])
     body = set(p['body'])
     options = d['options']
+    rows = []
+
+    def selected(style, face):
+        condition = f"{mode} is {style} and {sync} is {d['choices'][sync][face]}"
+        matches = {k: v for k, v in parsed['finish'].items() if v['when'] == condition}
+        expected = {}
+        if style == '冰露均光':
+            key = p['prefix'] + ('_Sync' if face else '_Body')
+            expected[key] = d['rules'][key]
+        if matches != expected:
+            raise ValueError(f'{name} 條件異動：{condition}')
+        return matches
+
     if name == 'lupa':
         for slot, sandals, face, _ in d['matrix']:
             visible = set(options['Clothingoptions'][str(slot)]['show'])
             if sandals == 0:
                 visible.update(options['Sandals']['on']['show'])
-            targets = body | set(p['face']) if face else body
+            active = selected('冰露均光', face)
+            targets = set(next(iter(active.values()))['on'])
+            if targets != (body | set(p['face']) if face else body):
+                raise ValueError('露帕同步目標異動')
+            rows.append(dict(key=[slot, sandals, face], rules=list(active),
+                             targets=sorted(targets), show_hits=sorted(visible & targets)))
             expected = {'Body'} if slot == -1 else {'Body 3/Body NoNipples'}
             if not visible <= inventory.keys() or visible & targets != expected:
                 raise ValueError(f'露帕顯示異動：{slot}, {sandals}, {face}')
     else:
+        # 自行枚舉已知選項，保留舊矩陣的二值欄位歧義。
         for shoe, part in [('裸足', 'Part 1.002'), ('高跟鞋', 'Part 1.003')]:
             visible = set(options['鞋子'][shoe]['show'])
             if not visible <= inventory.keys() or body & visible != {part}:
                 raise ValueError(f'珂萊塔顯示異動：{shoe}')
+
+            for index, style in enumerate(d['choices'][mode]):
+                for face in range(2):
+                    active = selected(style, face)
+                    targets = next(iter(active.values())).get('on') if active else []
+                    if active and (targets != (None if face else p['body'])):
+                        raise ValueError('珂萊塔同步目標異動')
+                    hits = None if targets is None else sorted(visible.intersection(targets))
+                    rows.append(dict(key=[shoe, index, face], rules=list(active),
+                                     targets=targets, show_hits=hits))
+    return rendered, rows
 
 
 def review_qingxiao(q):

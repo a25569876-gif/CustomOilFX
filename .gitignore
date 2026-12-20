@@ -281,3 +281,4 @@ __marimo__/
 !/icedew_offline/qingxiao_preview.py
 !/icedew_offline/qingxiao_audit.json
 !/icedew_offline/mirror.py
+!/icedew_offline/generate.py

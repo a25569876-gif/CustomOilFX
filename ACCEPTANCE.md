@@ -85,3 +85,7 @@ Python 3.12.14。依 QINGXIAO.md 三命令重跑，縮減回歸 16／56 列、�
 ## 嚴格正面積交集（5b84d3e 加本輪程式）
 
 依 QINGXIAO.md 重跑，雙角色縮減 16／56 列、嚴格交集 4/4、清宵 22/22、全套 55/55 PASS。3×3 整數格點的 76 個非退化三角形共 2,850 對，以有理數逐邊裁切及鞋帶公式逐對交叉驗證，另核對整批候選、交疊對數與涉及面數。預覽 JSON 摘要已核對。原件全量結果由本機提供，皮膚遮罩 BLOCKED，遊戲 NOT RUN。
+
+## 4dbaa42 後續 Finish CLI
+
+python -B icedew_offline/verify.py、python -B -m unittest -v test_icedew.FinishExport、python -B -m unittest 均 PASS。匯出 3/3，全套 58/58。隔離暫存目錄與標準輸出一致，兩份 TOML 回讀符合 RC2／RC1。清宵、缺件、型別漂移、覆寫與工作樹內匯出反例均拒絕。靜態 16 組獨立枚舉及 56 列矩陣不含實機驗收，draw NOT RUN。

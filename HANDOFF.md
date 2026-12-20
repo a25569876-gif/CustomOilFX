@@ -91,3 +91,7 @@ qingxiao 先按 source_sha256 對應版本，補部件 ID 對材質分段、皮�
 ID 21 鏡像摘要與小樣本模擬見 QINGXIAO.md。下一步需按變體核對鏡像兩側分類、額外覆蓋組及 alpha 差異，保留未知與衝突區。43 件仍 review。
 
 最新交集統計見 QINGXIAO.md。後續若取得授權分類摘要，優先核對 37 對交疊的 24 個面在三種變體的分類及 42 個退化組。格心未命中仍須保留風險，43 件維持 review。
+
+## 雙角色 Finish 匯出（4dbaa42 後續）
+
+依 icedew_offline/README.md 執行 generate，僅供本機隔離比對。比對片段 SHA-256、各規則與報表 key、rules、targets、show_hits。珂萊塔原矩陣欄位定義、雙角色舊效果前後摘要及實機 draw 仍缺。清宵不提供匯出。
