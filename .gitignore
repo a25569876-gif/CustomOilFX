@@ -274,3 +274,6 @@ __marimo__/
 !/tests/fixtures/body_synthetic.json
 
 !/test_icedew.py
+!/icedew_offline/
+/icedew_offline/*
+!/icedew_offline/finish.py

@@ -7,3 +7,9 @@ Python 3.11+，在儲存庫根目錄執行 python -B icedew_offline/verify.py。
 
 qingxiao 只有匯出部件標籤、順序編號和控制項。名稱不能證明皮膚範圍。材質遮罩與 UV 重疊未知，禁止自動套用。未包含帳號、絕對路徑、遊戲設定或影像。
 首次驗證在珂萊塔索引 14 發生 IndexError。核對基準後改為珂萊塔索引 3、露帕索引 14，勿跨角色硬套位置。
+
+## 共用規則回歸
+
+兩個核心需與同目錄的 finish.py 一起使用。verify 從縮減清冊及 profile 重建 Body／Sync，與保存規則及 TOML 回讀結果比對。另核對完整樣式順序、同步選項、矩陣鍵唯一性、既有成功旗標與部分 show 條件。珂萊塔矩陣按 2×4×2 檢查鍵域，未假設兩個二值欄位的含義。露帕維持原始負索引。矩陣沒有逐列輸出摘要，不能重新計算舊效果差異。
+
+以 python -B -m unittest -v test_icedew 分辨 ReducedRegression（縮減資料及其異動反例）、SyntheticPlanner（合成描述、匯出和記憶體標記，未解碼 DDS）及既有合成測試。qingxiao 的 BLOCKED 是相容性結論，清冊檢查成功仍不可套用。

@@ -2,6 +2,11 @@
 import hashlib,json,re,sys,tomllib
 from pathlib import Path
 
+if __package__:
+    from .finish import build_rules
+else:
+    from finish import build_rules
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -31,14 +36,6 @@ def plan(desc,export,texture,profile):
     inventory=scan(z)
     if [digest(x) for x in (desc,export,texture)]!=profile['hashes']:
         raise ValueError('unreviewed description, mesh export or texture')
-    body=profile['body']
-    face=profile['face']
-    excluded=profile['excluded']
-    allnames=body+face+excluded
-    if not body or not face or len(set(allnames))!=len(allnames) or set(allnames)!=set(inventory):
-        raise ValueError('incomplete or overlapping roles')
-    if any(inventory[n]=='exclude' for n in body+face): raise ValueError('protected piece')
-    if any(inventory[n]=='face candidate' for n in body): raise ValueError('face in body')
     if not texture.startswith(b'DDS '): raise ValueError('missing DDS')
     mode,sync,strength=profile['controls']
     for key in (mode,sync):
@@ -46,13 +43,7 @@ def plan(desc,export,texture,profile):
             raise ValueError('choice mismatch')
     if '冰露均光' not in a['option'][mode]['choices'] or a['option'][sync]['choices']!=['关闭','开启']:raise ValueError('controls missing')
     if a['slider'][strength]!={'range':[0,2],'default':1}:raise ValueError('slider mismatch')
-    rules={}
-    for suffix,value,targets in [('Body','关闭',body),('Sync','开启',body+face)]:
-        rule=dict(like='oil',where='skin',strength=strength,shine=profile['matcap'],
-                  crisp=.02,mirror=.08,darken=0.,blend='screen',fresnel=.70,
-                  when=f'{mode} is 冰露均光 and {sync} is {value}')
-        if suffix=='Body' or not profile.get('verified_global_sync',False):rule['on']=targets
-        rules[profile['prefix']+'_'+suffix]=rule
+    rules = build_rules(profile, inventory)
     for key,rule in a.get('finish',{}).items():
         if key in rules:
             if rules[key]!=rule:raise ValueError('existing finish differs')

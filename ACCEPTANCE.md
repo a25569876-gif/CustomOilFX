@@ -63,3 +63,9 @@ Python 3.12.14，python -B -m unittest -v test_icedew 為 3/3 PASS，全套 28/2
 - 露帕合成 14×2×2 逐組漏項與異動皆可檢出，檢查前 14 項順序及唯一新增項索引 14。獨立清冊另測缺漏、額外組合及異動。
 - 混合材質 3 種非皮膚標記 × 2 種重疊程度 × 2 種順序，取樣及斜率限制後均符合預期。
 - 核心與兩角色快照回歸、qingxiao 真實相容性 BLOCKED，缺件見 HANDOFF。編譯、載入、繪製及畫面 NOT RUN。
+
+## 冰露均光共用規則（dd0b9e9 縮減資料，Python 3.12.14）
+
+- PASS 縮減回歸。python -B icedew_offline/verify.py 重建珂萊塔 RC2、露帕 RC1 規則，核對索引 3／14、16／56 列鍵與保存旗標、部分顯示條件。無逐列前後摘要。
+- PASS 全套 python -B -m unittest 33/33，含 4 項縮減回歸與反例、新增 1 項合成 plan 測試及原有 28 項。合成測試涵蓋三個輸入各自漂移與露帕誤開全域同步。
+- BLOCKED 原件 plan、官方唯讀 MCP 與 qingxiao 相容性，缺原件、可核驗介面及材質與 UV 證據。編譯、載入、繪製、實機影像和回復 NOT RUN。

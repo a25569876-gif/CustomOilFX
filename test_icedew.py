@@ -1,4 +1,4 @@
-"""冰露均光離線比對規約。僅使用合成代號，不含角色快照。"""
+"""冰露均光縮減快照回歸與獨立合成測試。"""
 from itertools import product
 import unittest
 
@@ -71,3 +71,91 @@ class MixedMaterial(unittest.TestCase):
                     active = {(x, y) for y, row in enumerate(stage)
                               for x, value in enumerate(row) if value}
                     self.assertEqual(active, set(skin) - set(other))
+
+
+class ReducedRegression(unittest.TestCase):
+    def test_snapshots(self):
+        from icedew_offline.verify import load, verify
+        for name, index in [('carlotta', 3), ('lupa', 14)]:
+            d = load(name)
+            verify(name, d)
+            choices = d['choices']['原生光澤']
+            self.assertEqual(choices.index('冰露均光'), index)
+            choices[0], choices[index] = choices[index], choices[0]
+            with self.assertRaises(ValueError):
+                verify(name, d)
+
+    def test_each_matrix_key(self):
+        from icedew_offline.verify import load, check_rows
+        for name in ['carlotta', 'lupa']:
+            rows = load(name)['matrix']
+            for i, row in enumerate(rows):
+                rest = rows[:i] + rows[i+1:]
+                for replacement in [[], [rest[0]], [row[:3] + [False]],
+                                    [[False] + row[1:]], [row + [True]]]:
+                    with self.subTest(name=name, row=i), self.assertRaises(ValueError):
+                        check_rows(name, rest + replacement)
+
+    def test_rule_drift_and_overlap(self):
+        from icedew_offline.verify import load, verify
+        for name in ['carlotta', 'lupa']:
+            d = load(name)
+            p = d['profile']
+            rule = d['rules'][p['prefix'] + '_Sync']
+            rule['mirror'] = .09
+            with self.assertRaises(ValueError):
+                verify(name, d)
+            rule['mirror'] = .08
+            p['excluded'].append(p['body'][0])
+            with self.assertRaises(ValueError):
+                verify(name, d)
+
+    def test_qingxiao_review_only(self):
+        from icedew_offline.verify import load, review_qingxiao
+        q = load('qingxiao')
+        self.assertIn('BLOCKED', review_qingxiao(q))
+        for key, value in [('id', 0), ('decision', 'body')]:
+            q = load('qingxiao')
+            q['pieces'][21][key] = value
+            with self.assertRaises(ValueError):
+                review_qingxiao(q)
+
+
+class SyntheticPlanner(unittest.TestCase):
+    def test_plan_and_input_guard(self):
+        from icedew_offline import carlotta_core, lupa_core
+        desc = """[option.mode]
+choices=["冰露均光"]
+[option.sync]
+choices=["关闭","开启"]
+[slider.level]
+range=[0,2]
+default=1""".encode()
+        export = """[option.mode]
+values=["冰露均光"]
+[option.sync]
+values=["关闭","开启"]
+[mesh.main.component.0]
+runs=[{piece="Body"},{piece="Face"},{piece="Hair"}]""".encode()
+        texture = b'DDS synthetic marker'
+        for core in (carlotta_core, lupa_core):
+            inputs = (desc, export, texture)
+            profile = dict(body=['Body'], face=['Face'], excluded=['Hair'],
+                           controls=['mode', 'sync', 'level'], matcap='sample.dds',
+                           prefix='Demo', hashes=[core.digest(x) for x in inputs],
+                           verified_global_sync=core is carlotta_core)
+            rules = core.plan(*inputs, profile)
+            self.assertEqual(rules['Demo_Body']['on'], ['Body'])
+            if core is carlotta_core:
+                self.assertNotIn('on', rules['Demo_Sync'])
+            else:
+                self.assertEqual(rules['Demo_Sync']['on'], ['Body', 'Face'])
+            for i in range(3):
+                changed = list(inputs)
+                changed[i] += b' '
+                with self.assertRaisesRegex(ValueError, 'unreviewed'):
+                    core.plan(*changed, profile)
+            if core is lupa_core:
+                profile['verified_global_sync'] = True
+                with self.assertRaisesRegex(ValueError, 'global sync'):
+                    core.plan(*inputs, profile)

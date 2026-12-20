@@ -1,48 +1,88 @@
-"""Replay reduced snapshots without modifying profiles or needing game assets."""
+"""重建縮減資料可驗證的規則，保留原始 plan 的雜湊限制。"""
+import itertools
+import json
 from pathlib import Path
-import json, itertools, tomllib
-import carlotta_core, lupa_core
+import tomllib
 
-root = Path(__file__).resolve().parent
+if __package__:
+    from . import carlotta_core, lupa_core
+else:
+    import carlotta_core, lupa_core
+
+MODES = {
+    'carlotta': ['冰露油亮', '關閉', '沿用舊版', '冰露均光'],
+    'lupa': ['沿用舊版', '關閉', '油亮', '濕潤', '汗珠', '珍珠', '自然油亮',
+             '絲滑油亮', '鏡面油亮', '晶潤油亮', '凝露油亮', '柔露油亮',
+             '霧露油亮', '冰露油亮', '冰露均光'],
+}
+
 
 def load(name):
-    return json.loads((root / (name + '.json')).read_text(encoding='utf8'))
+    return json.loads(Path(__file__).with_name(name + '.json').read_text(encoding='utf8'))
 
-def verify(name, core):
-    d = load(name)
+
+def check_rows(name, rows):
+    axes = ((range(-1, 13), (-1, 0), (0, 1)) if name == 'lupa'
+            else (range(2), range(4), range(2)))
+    remaining = set(itertools.product(*axes))
+    for row in rows:
+        key = tuple(row[:3])
+        if (len(row) != 4 or row[-1] is not True
+                or any(type(x) is not int for x in key) or key not in remaining):
+            raise ValueError(f'{name} 矩陣異常或重複：{row}')
+        remaining.remove(key)
+    if remaining:
+        raise ValueError(f'{name} 缺少組合：{sorted(remaining)}')
+
+
+def verify(name, d):
+    core = {'carlotta': carlotta_core, 'lupa': lupa_core}[name]
     p = d['profile']
-    names = set(core.scan(d))
-    assert names == set(p['body'] + p['face'] + p['excluded'])
-    assert tomllib.loads(core.render(d['rules']))['finish'] == d['rules']
-    assert d['choices'][p['controls'][0]][14 if name == 'lupa' else 3] == '冰露均光'
-    body = set(d['rules'][p['prefix'] + '_Body']['on'])
-    assert body == set(p['body'])
-    sync = d['rules'][p['prefix'] + '_Sync']
-    rows = d['matrix']
-    assert all(row[-1] is True for row in rows)
+    mode, sync, _ = p['controls']
+    if d['choices'][mode] != MODES[name] or d['choices'][sync] != ['关闭', '开启']:
+        raise ValueError(f'{name} 選項順序或內容異動')
+    if p['verified_global_sync'] is not (name == 'carlotta'):
+        raise ValueError(f'{name} 同步範圍異動')
+    inventory = core.scan(d)
+    rules = core.build_rules(p, inventory, allow_global=name == 'carlotta')
+    if rules != d['rules'] or tomllib.loads(core.render(rules))['finish'] != d['rules']:
+        raise ValueError(f'{name} 規則與快照不同')
+    check_rows(name, d['matrix'])
+    body = set(p['body'])
+    options = d['options']
     if name == 'lupa':
-        assert len(rows) == 56
-        assert {tuple(r[:3]) for r in rows} == set(itertools.product(range(-1,13), [-1,0], [0,1]))
-        assert set(sync['on']) == body | set(p['face'])
-        for slot, sandals, face, _ in rows:
-            visible = set(d['options']['Clothingoptions'][str(slot)]['show'])
+        for slot, sandals, face, _ in d['matrix']:
+            visible = set(options['Clothingoptions'][str(slot)]['show'])
             if sandals == 0:
-                visible.update(d['options']['Sandals']['on']['show'])
-            targets = set(sync['on']) if face else body
-            assert visible <= names
-            assert visible & targets == ({'Body'} if slot == -1 else {'Body 3/Body NoNipples'})
+                visible.update(options['Sandals']['on']['show'])
+            targets = body | set(p['face']) if face else body
+            expected = {'Body'} if slot == -1 else {'Body 3/Body NoNipples'}
+            if not visible <= inventory.keys() or visible & targets != expected:
+                raise ValueError(f'露帕顯示異動：{slot}, {sandals}, {face}')
     else:
-        assert len(rows) == 16 and 'on' not in sync and p['verified_global_sync']
-        for shoe, part in [('裸足','Part 1.002'), ('高跟鞋','Part 1.003')]:
-            assert body & set(d['options']['鞋子'][shoe]['show']) == {part}
-    print(name, len(rows), 'baseline rows OK')
+        for shoe, part in [('裸足', 'Part 1.002'), ('高跟鞋', 'Part 1.003')]:
+            visible = set(options['鞋子'][shoe]['show'])
+            if not visible <= inventory.keys() or body & visible != {part}:
+                raise ValueError(f'珂萊塔顯示異動：{shoe}')
+
+
+def review_qingxiao(q):
+    pieces = q['pieces']
+    if len(pieces) != 43 or any(
+        type(piece['id']) is not int or piece['id'] != i or not piece['label'].strip()
+        or piece['decision'] != 'review' for i, piece in enumerate(pieces)
+    ):
+        raise ValueError('qingxiao 部件清冊異動')
+    if q['material_masks'] is not None or q['uv_overlap'] is not None:
+        raise ValueError('新增材質或 UV 證據需另行審查')
+    if not {'OilStrength', 'OilStyle'} <= set(q['controls']):
+        raise ValueError('既有油光控制項異動')
+    return 'qingxiao: 43 review, 0 approved, BLOCKED (material masks, UV, Oil controls)'
+
 
 if __name__ == '__main__':
-    if not __debug__:
-        raise RuntimeError('Run without -O')
-    verify('carlotta', carlotta_core)
-    verify('lupa', lupa_core)
-    q = load('qingxiao')
-    assert len(q['pieces']) == 43 and q['uv_overlap'] is None
-    print('qingxiao: 43 pieces, UV and material review pending')
-
+    for character in MODES:
+        data = load(character)
+        verify(character, data)
+        print(character, len(data['matrix']), 'reduced baseline rows OK')
+    print(review_qingxiao(load('qingxiao')))
