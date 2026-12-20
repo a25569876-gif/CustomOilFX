@@ -1,0 +1,724 @@
+{
+  "profile": {
+    "body": [
+      "Body",
+      "Body 3/Body NoNipples",
+      "Gacha 3/Body NoNipples"
+    ],
+    "face": [
+      "Body 2/Part 2",
+      "Gacha 2/Part 2"
+    ],
+    "excluded": [
+      "Body 0/Part 0",
+      "Body 1/Part 1",
+      "OnePiece",
+      "Sandals",
+      "Shirt",
+      "Shorts",
+      "Shorts Laces",
+      "Bikini Buttom",
+      "Bikini Top",
+      "Head Accesories",
+      "MechanicEars",
+      "Part 6",
+      "Gacha 0/Part 0",
+      "Gacha 1/Part 1",
+      "Part 4",
+      "Part 7",
+      "Tail",
+      "Tail Forte0",
+      "Tail Forte1"
+    ],
+    "controls": [
+      "原生光澤",
+      "面部光泽同步",
+      "原生光澤強度"
+    ],
+    "matcap": "IceDew01.dds",
+    "prefix": "Lupa_IceDew01",
+    "reviewed_other": [
+      "UF_oil",
+      "UF_wet",
+      "UF_sweat",
+      "UF_pearl",
+      "UF_natural",
+      "UF_silk",
+      "UF_mirror",
+      "UF_crystal",
+      "UF_dew",
+      "UF_softdew",
+      "UF_mistdew",
+      "UF_icedew"
+    ],
+    "verified_global_sync": false,
+    "hashes": [
+      "482043e987b1873213e5c0a7a01982be710cf822cbd0bd665431ac647378f61c",
+      "179010208333efba59720b2d6eda5e188965493a57dfa1f33d4191fedf8b12df",
+      "ce132d36f6e9ff6efc6efb259524c31e53fc5df49af41ca1ae8a437883826585"
+    ]
+  },
+  "mesh": {
+    "Body": {
+      "component": {
+        "0": [
+          {
+            "piece": "Part 0"
+          }
+        ],
+        "1": [
+          {
+            "piece": "Part 1"
+          }
+        ],
+        "2": [
+          {
+            "piece": "Part 2"
+          }
+        ],
+        "3": [
+          {
+            "piece": "Body"
+          },
+          {
+            "piece": "Body NoNipples"
+          },
+          {
+            "piece": "OnePiece"
+          },
+          {
+            "piece": "Sandals"
+          },
+          {
+            "piece": "Shirt"
+          },
+          {
+            "piece": "Shorts"
+          },
+          {
+            "piece": "Shorts Laces"
+          }
+        ],
+        "4": [
+          {
+            "piece": "Bikini Buttom"
+          },
+          {
+            "piece": "Bikini Top"
+          },
+          {
+            "piece": "Head Accesories"
+          },
+          {
+            "piece": "MechanicEars"
+          }
+        ],
+        "5": [],
+        "6": [
+          {
+            "piece": "Part 6"
+          }
+        ]
+      }
+    },
+    "Gacha": {
+      "component": {
+        "0": [
+          {
+            "piece": "Part 0"
+          }
+        ],
+        "1": [
+          {
+            "piece": "Part 1"
+          }
+        ],
+        "2": [
+          {
+            "piece": "Part 2"
+          }
+        ],
+        "3": [
+          {
+            "piece": "Body NoNipples"
+          }
+        ],
+        "4": [
+          {
+            "piece": "Part 4"
+          }
+        ],
+        "5": [],
+        "6": [],
+        "7": [
+          {
+            "piece": "Part 7"
+          }
+        ]
+      }
+    },
+    "Tail": {
+      "component": {
+        "0": [
+          {
+            "piece": "Tail"
+          }
+        ]
+      }
+    },
+    "Tail Forte": {
+      "component": {
+        "0": [
+          {
+            "piece": "Tail Forte0"
+          }
+        ],
+        "1": [
+          {
+            "piece": "Tail Forte1"
+          }
+        ]
+      }
+    },
+    "Component0": {
+      "component": {
+        "0": []
+      }
+    },
+    "Component0 2": {
+      "component": {
+        "0": []
+      }
+    },
+    "Component1": {
+      "component": {
+        "0": []
+      }
+    }
+  },
+  "options": {
+    "Clothingoptions": {
+      "choices": [
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "default": 0,
+      "-1": {
+        "show": [
+          "Body"
+        ]
+      },
+      "0": {
+        "show": [
+          "Bikini Buttom",
+          "Body 3/Body NoNipples",
+          "Shirt",
+          "Shorts",
+          "Shorts Laces"
+        ]
+      },
+      "1": {
+        "show": [
+          "Body 3/Body NoNipples",
+          "Shirt",
+          "Shorts",
+          "Shorts Laces"
+        ]
+      },
+      "2": {
+        "show": [
+          "Bikini Buttom",
+          "Body 3/Body NoNipples",
+          "Shorts",
+          "Shorts Laces"
+        ]
+      },
+      "3": {
+        "show": [
+          "Body 3/Body NoNipples",
+          "Shorts",
+          "Shorts Laces"
+        ]
+      },
+      "4": {
+        "show": [
+          "Bikini Buttom",
+          "Body 3/Body NoNipples",
+          "Shirt"
+        ]
+      },
+      "5": {
+        "show": [
+          "Body 3/Body NoNipples",
+          "Shirt"
+        ]
+      },
+      "6": {
+        "show": [
+          "Bikini Buttom",
+          "Body 3/Body NoNipples"
+        ]
+      },
+      "7": {
+        "show": [
+          "Bikini Buttom",
+          "Bikini Top",
+          "Body 3/Body NoNipples",
+          "Shorts",
+          "Shorts Laces"
+        ]
+      },
+      "8": {
+        "show": [
+          "Bikini Top",
+          "Body 3/Body NoNipples",
+          "Shorts",
+          "Shorts Laces"
+        ]
+      },
+      "9": {
+        "show": [
+          "Bikini Buttom",
+          "Bikini Top",
+          "Body 3/Body NoNipples"
+        ]
+      },
+      "10": {
+        "show": [
+          "Bikini Top",
+          "Body 3/Body NoNipples"
+        ]
+      },
+      "11": {
+        "show": [
+          "Bikini Buttom",
+          "Body 3/Body NoNipples"
+        ]
+      },
+      "12": {
+        "show": [
+          "Body 3/Body NoNipples",
+          "OnePiece"
+        ]
+      }
+    },
+    "Sandals": {
+      "on": {
+        "show": [
+          "Sandals"
+        ]
+      }
+    }
+  },
+  "choices": {
+    "原生光澤": [
+      "沿用舊版",
+      "關閉",
+      "油亮",
+      "濕潤",
+      "汗珠",
+      "珍珠",
+      "自然油亮",
+      "絲滑油亮",
+      "鏡面油亮",
+      "晶潤油亮",
+      "凝露油亮",
+      "柔露油亮",
+      "霧露油亮",
+      "冰露油亮",
+      "冰露均光"
+    ],
+    "面部光泽同步": [
+      "关闭",
+      "开启"
+    ]
+  },
+  "rules": {
+    "Lupa_IceDew01_Body": {
+      "like": "oil",
+      "where": "skin",
+      "strength": "原生光澤強度",
+      "shine": "IceDew01.dds",
+      "crisp": 0.02,
+      "mirror": 0.08,
+      "darken": 0.0,
+      "blend": "screen",
+      "fresnel": 0.7,
+      "when": "原生光澤 is 冰露均光 and 面部光泽同步 is 关闭",
+      "on": [
+        "Body",
+        "Body 3/Body NoNipples",
+        "Gacha 3/Body NoNipples"
+      ]
+    },
+    "Lupa_IceDew01_Sync": {
+      "like": "oil",
+      "where": "skin",
+      "strength": "原生光澤強度",
+      "shine": "IceDew01.dds",
+      "crisp": 0.02,
+      "mirror": 0.08,
+      "darken": 0.0,
+      "blend": "screen",
+      "fresnel": 0.7,
+      "when": "原生光澤 is 冰露均光 and 面部光泽同步 is 开启",
+      "on": [
+        "Body",
+        "Body 3/Body NoNipples",
+        "Gacha 3/Body NoNipples",
+        "Body 2/Part 2",
+        "Gacha 2/Part 2"
+      ]
+    }
+  },
+  "matrix": [
+    [
+      -1,
+      -1,
+      0,
+      true
+    ],
+    [
+      -1,
+      -1,
+      1,
+      true
+    ],
+    [
+      -1,
+      0,
+      0,
+      true
+    ],
+    [
+      -1,
+      0,
+      1,
+      true
+    ],
+    [
+      0,
+      -1,
+      0,
+      true
+    ],
+    [
+      0,
+      -1,
+      1,
+      true
+    ],
+    [
+      0,
+      0,
+      0,
+      true
+    ],
+    [
+      0,
+      0,
+      1,
+      true
+    ],
+    [
+      1,
+      -1,
+      0,
+      true
+    ],
+    [
+      1,
+      -1,
+      1,
+      true
+    ],
+    [
+      1,
+      0,
+      0,
+      true
+    ],
+    [
+      1,
+      0,
+      1,
+      true
+    ],
+    [
+      2,
+      -1,
+      0,
+      true
+    ],
+    [
+      2,
+      -1,
+      1,
+      true
+    ],
+    [
+      2,
+      0,
+      0,
+      true
+    ],
+    [
+      2,
+      0,
+      1,
+      true
+    ],
+    [
+      3,
+      -1,
+      0,
+      true
+    ],
+    [
+      3,
+      -1,
+      1,
+      true
+    ],
+    [
+      3,
+      0,
+      0,
+      true
+    ],
+    [
+      3,
+      0,
+      1,
+      true
+    ],
+    [
+      4,
+      -1,
+      0,
+      true
+    ],
+    [
+      4,
+      -1,
+      1,
+      true
+    ],
+    [
+      4,
+      0,
+      0,
+      true
+    ],
+    [
+      4,
+      0,
+      1,
+      true
+    ],
+    [
+      5,
+      -1,
+      0,
+      true
+    ],
+    [
+      5,
+      -1,
+      1,
+      true
+    ],
+    [
+      5,
+      0,
+      0,
+      true
+    ],
+    [
+      5,
+      0,
+      1,
+      true
+    ],
+    [
+      6,
+      -1,
+      0,
+      true
+    ],
+    [
+      6,
+      -1,
+      1,
+      true
+    ],
+    [
+      6,
+      0,
+      0,
+      true
+    ],
+    [
+      6,
+      0,
+      1,
+      true
+    ],
+    [
+      7,
+      -1,
+      0,
+      true
+    ],
+    [
+      7,
+      -1,
+      1,
+      true
+    ],
+    [
+      7,
+      0,
+      0,
+      true
+    ],
+    [
+      7,
+      0,
+      1,
+      true
+    ],
+    [
+      8,
+      -1,
+      0,
+      true
+    ],
+    [
+      8,
+      -1,
+      1,
+      true
+    ],
+    [
+      8,
+      0,
+      0,
+      true
+    ],
+    [
+      8,
+      0,
+      1,
+      true
+    ],
+    [
+      9,
+      -1,
+      0,
+      true
+    ],
+    [
+      9,
+      -1,
+      1,
+      true
+    ],
+    [
+      9,
+      0,
+      0,
+      true
+    ],
+    [
+      9,
+      0,
+      1,
+      true
+    ],
+    [
+      10,
+      -1,
+      0,
+      true
+    ],
+    [
+      10,
+      -1,
+      1,
+      true
+    ],
+    [
+      10,
+      0,
+      0,
+      true
+    ],
+    [
+      10,
+      0,
+      1,
+      true
+    ],
+    [
+      11,
+      -1,
+      0,
+      true
+    ],
+    [
+      11,
+      -1,
+      1,
+      true
+    ],
+    [
+      11,
+      0,
+      0,
+      true
+    ],
+    [
+      11,
+      0,
+      1,
+      true
+    ],
+    [
+      12,
+      -1,
+      0,
+      true
+    ],
+    [
+      12,
+      -1,
+      1,
+      true
+    ],
+    [
+      12,
+      0,
+      0,
+      true
+    ],
+    [
+      12,
+      0,
+      1,
+      true
+    ]
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "source_sha256": "25453fe93684854d4dd0547a42517c64ab7ab4eafb319a6def752006123d08c0",
+  "uv_overlap": null,
+  "material_masks": null,
+  "controls": [
+    "faxing",
+    "xiezi",
+    "miansha",
+    "xianglian",
+    "color",
+    "piaodai",
+    "sidai",
+    "fashi",
+    "erhuan",
+    "lizi",
+    "shoulian",
+    "OilStrength",
+    "OilStyle"
+  ],
+  "pieces": [
+    {
+      "id": 0,
+      "label": "Part 0",
+      "decision": "review"
+    },
+    {
+      "id": 1,
+      "label": "0 后发.束发",
+      "decision": "review"
+    },
+    {
+      "id": 2,
+      "label": "0 团子.后发.中.001",
+      "decision": "review"
+    },
+    {
+      "id": 3,
+      "label": "0 团子.后发.长发",
+      "decision": "review"
+    },
+    {
+      "id": 4,
+      "label": "后脑勺.补",
+      "decision": "review"
+    },
+    {
+      "id": 5,
+      "label": "Part 2",
+      "decision": "review"
+    },
+    {
+      "id": 6,
+      "label": "0 原.发簪挂饰",
+      "decision": "review"
+    },
+    {
+      "id": 7,
+      "label": "0 原.手链",
+      "decision": "review"
+    },
+    {
+      "id": 8,
+      "label": "0 原.耳环",
+      "decision": "review"
+    },
+    {
+      "id": 9,
+      "label": "21 狐狸手链",
+      "decision": "review"
+    },
+    {
+      "id": 10,
+      "label": "21 狐狸鞋.001",
+      "decision": "review"
+    },
+    {
+      "id": 11,
+      "label": "23 凉鞋",
+      "decision": "review"
+    },
+    {
+      "id": 12,
+      "label": "23 凉鞋.鞋带",
+      "decision": "review"
+    },
+    {
+      "id": 13,
+      "label": "40 耳环.绿宝石",
+      "decision": "review"
+    },
+    {
+      "id": 14,
+      "label": "40 耳环.金属",
+      "decision": "review"
+    },
+    {
+      "id": 15,
+      "label": "80 发饰.链珠.002",
+      "decision": "review"
+    },
+    {
+      "id": 16,
+      "label": "80 项链.圆环",
+      "decision": "review"
+    },
+    {
+      "id": 17,
+      "label": "0 原.发饰",
+      "decision": "review"
+    },
+    {
+      "id": 18,
+      "label": "0 原.头饰",
+      "decision": "review"
+    },
+    {
+      "id": 19,
+      "label": "0 原.清霄高跟鞋",
+      "decision": "review"
+    },
+    {
+      "id": 20,
+      "label": "0 原.耳环.001",
+      "decision": "review"
+    },
+    {
+      "id": 21,
+      "label": "20 大胸.素体.NEW",
+      "decision": "review"
+    },
+    {
+      "id": 22,
+      "label": "40 耳环.青珠",
+      "decision": "review"
+    },
+    {
+      "id": 23,
+      "label": "80 发饰.链珠",
+      "decision": "review"
+    },
+    {
+      "id": 24,
+      "label": "0 眼睛",
+      "decision": "review"
+    },
+    {
+      "id": 25,
+      "label": "0 原.手环.下",
+      "decision": "review"
+    },
+    {
+      "id": 26,
+      "label": "0 原.飘带",
+      "decision": "review"
+    },
+    {
+      "id": 27,
+      "label": "20 蕾丝内裤",
+      "decision": "review"
+    },
+    {
+      "id": 28,
+      "label": "20 蕾丝内裤.001",
+      "decision": "review"
+    },
+    {
+      "id": 29,
+      "label": "20 面纱.001",
+      "decision": "review"
+    },
+    {
+      "id": 30,
+      "label": "50 衣服.内层.大",
+      "decision": "review"
+    },
+    {
+      "id": 31,
+      "label": "50 衣服.外层.大",
+      "decision": "review"
+    },
+    {
+      "id": 32,
+      "label": "50 衣服.带子.大",
+      "decision": "review"
+    },
+    {
+      "id": 33,
+      "label": "60 长袖子",
+      "decision": "review"
+    },
+    {
+      "id": 34,
+      "label": "70 装饰.前飘带.大",
+      "decision": "review"
+    },
+    {
+      "id": 35,
+      "label": "70 装饰.胸.大",
+      "decision": "review"
+    },
+    {
+      "id": 36,
+      "label": "70 装饰.胸花.大",
+      "decision": "review"
+    },
+    {
+      "id": 37,
+      "label": "81 项链.项圈",
+      "decision": "review"
+    },
+    {
+      "id": 38,
+      "label": "90 飘带.手臂.两侧",
+      "decision": "review"
+    },
+    {
+      "id": 39,
+      "label": "90 飘带.手臂.后",
+      "decision": "review"
+    },
+    {
+      "id": 40,
+      "label": "60 头冠发饰",
+      "decision": "review"
+    },
+    {
+      "id": 41,
+      "label": "95 特效.漂浮花瓣",
+      "decision": "review"
+    },
+    {
+      "id": 42,
+      "label": "95 特效.粒子",
+      "decision": "review"
+    }
+  ]
+}
