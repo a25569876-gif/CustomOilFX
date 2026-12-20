@@ -80,7 +80,7 @@ def review_qingxiao(q):
         raise ValueError('既有油光控制項異動')
     result = qingxiao_preview.preview(q, load('qingxiao_review'))
     return (f"qingxiao: 43 review, 0 approved, {result['status']} (ID 21 skin mask pending), "
-            f"{len(result['unknown_with_overlap'])} parts with unknown material and UV0 overlap")
+            f"{len(result['unknown_with_overlap'])} UV0 hits in prior review set, 18 explicit references in 14 groups, 25 unspecified")
 
 
 if __name__ == '__main__':

@@ -279,3 +279,4 @@ __marimo__/
 !/icedew_offline/finish.py
 !/icedew_offline/__init__.py
 !/icedew_offline/qingxiao_preview.py
+!/icedew_offline/qingxiao_audit.json

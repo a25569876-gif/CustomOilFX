@@ -1,0 +1,6 @@
+{
+  "source_sha256": "25453fe93684854d4dd0547a42517c64ab7ab4eafb319a6def752006123d08c0",
+  "explicit_groups": [[4],[9,10],[11,12],[13],[14,15],[16],[21],[25,26],[27],[28],[29],[40],[41],[42]],
+  "existing_counts": {"total":264,"legacy":77,"native":88,"neither":99,"overlap":0},
+  "id21_square_edges": {"diffuse":[4096,4096,4096],"normal":4096,"material":4096,"lightmap":256}
+}

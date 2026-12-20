@@ -20,3 +20,9 @@ Windows 隔離縮減資料驗證通過珂萊塔 16 列、露帕 56 列。新增 
 已於 11e87b8 保留 e45b913 與 1ccd254a。根目錄執行 `python -B icedew_offline/verify.py --preview` 可輸出 JSON。existing_layers 各模式按 OilStyle 0–7 排列，每項為舊層編號或 null、既有全域冰露油亮是否選中。強度不決定選層。冰露均光僅模擬既有層全關，沒有新增可執行規則。
 
 review_only 只列 21，三種變體分別待查。distinct_materials 列 27、28。unknown_materials 共 40 件，33 件有交集，7 件兩解析度皆未命中，均不得自動套用。pairwise_uv0 只列正交集格數。ID 9 在 128 未命中、256 命中 1 格。不得相加、推算外洩率或據此裁切。下一步需 21 內部各變體的分區與實際遮罩取樣證據。
+
+## 751e2fd 後續靜態稽核
+
+新增 qingxiao_audit.json。預覽的 static_audit.explicit_groups 按 piece.material 同名引用分組，18 件 14 組，unspecified_ids 為其餘 25 件。舊欄位 unknown_materials 與 unknown_with_overlap 保留原摘要的 40／33 件比較範圍，不能當作未指定引用數。不同引用仍無法證明執行時遮罩隔離，runtime_mask_isolation 保留 null。
+
+existing_counts 只算既有三模式，強度 0 沒有明寫停用條件。id21_square_edges 記錄正方形邊長，三張漫反射、法線及材質圖均 4096，lightmap 為 256。尺寸無法證明皮膚分區。

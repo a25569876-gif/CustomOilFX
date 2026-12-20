@@ -103,3 +103,24 @@ class PreviewTests(unittest.TestCase):
         del grid['overlap']['9']
         with self.assertRaises(ValueError):
             self.preview(self.q, self.data)
+
+    def test_static_audit(self):
+        audit = self.preview(self.q, self.data)['static_audit']
+        self.assertEqual(audit['explicit_groups'], [
+            [4], [9, 10], [11, 12], [13], [14, 15], [16], [21], [25, 26],
+            [27], [28], [29], [40], [41], [42]])
+        self.assertEqual(len(audit['unspecified_ids']), 25)
+        self.assertIsNone(audit['runtime_mask_isolation'])
+        self.assertEqual(audit['existing_counts'],
+                         dict(total=264, legacy=77, native=88, neither=99, overlap=0))
+        self.assertEqual(audit['id21_square_edges']['diffuse'], [4096]*3)
+
+    def test_audit_drift(self):
+        from .qingxiao_preview import check_audit
+        for field, key, value in [('explicit_groups', 0, [21]), ('explicit_groups', 1, [9, 43]),
+                                  ('existing_counts', 'legacy', 70),
+                                  ('id21_square_edges', 'lightmap', 4096)]:
+            audit = json.loads((ROOT / 'qingxiao_audit.json').read_text(encoding='utf8'))
+            audit[field][key] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check_audit(DATA, audit)

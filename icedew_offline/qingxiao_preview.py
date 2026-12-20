@@ -1,5 +1,8 @@
 """清宵隔離版唯讀預覽。只列既有層和待查部件，不輸出 Finish。"""
 
+import json
+from pathlib import Path
+
 MODES = ('冰露油亮', '關閉', '沿用舊版', '冰露均光')
 
 
@@ -10,6 +13,35 @@ def active_layers(mode, style, strength):
         raise ValueError('清宵控制值超出已知範圍')
     legacy = style if mode == '沿用舊版' and style else None
     return legacy, mode == '冰露油亮'
+
+
+def check_audit(review, audit):
+    groups = audit['explicit_groups']
+    ids = [i for group in groups for i in group]
+    if (audit['source_sha256'] != review['source_sha256']
+            or len(groups) != 14 or not all(groups)
+            or any(type(i) is not int or not 0 <= i < 43 for i in ids)
+            or len(ids) != 18 or len(set(ids)) != 18
+            or any([i] not in groups for i in (21, 27, 28))):
+        raise ValueError('顯式材質分組或來源異常')
+    counts = dict(total=0, legacy=0, native=0, neither=0, overlap=0)
+    for mode in review['isolated_modes']:
+        for style in [0, *review['legacy_styles']]:
+            for strength in range(11):
+                legacy, native = active_layers(mode, style, strength)
+                counts['total'] += 1
+                counts['legacy'] += legacy is not None
+                counts['native'] += native
+                counts['neither'] += legacy is None and not native
+                counts['overlap'] += legacy is not None and native
+    if counts != audit['existing_counts'] or counts['overlap'] or counts['total'] != 264:
+        raise ValueError('既有控制統計異常')
+    if audit['id21_square_edges'] != dict(diffuse=[4096]*3, normal=4096,
+                                          material=4096, lightmap=256):
+        raise ValueError('ID 21 貼圖尺寸異常')
+    return dict(explicit_groups=groups, unspecified_ids=sorted(set(range(43)) - set(ids)),
+                existing_counts=counts, id21_square_edges=audit['id21_square_edges'],
+                runtime_mask_isolation=None)
 
 
 def preview(q, review):
@@ -33,6 +65,8 @@ def preview(q, review):
                                                    for a, b in zip(actual, value))):
             raise ValueError(f'清宵摘要異動：{key}')
 
+    audit = json.loads(Path(__file__).with_name('qingxiao_audit.json').read_text(encoding='utf8'))
+    static = check_audit(review, audit)
     grids = review['uv0_centres']
     if grids.keys() != {'128', '256'}:
         raise ValueError('UV0 解析度缺漏或異動')
@@ -51,6 +85,7 @@ def preview(q, review):
     # 任一解析度命中就列出。未命中也不能推定安全，不合計逐對交集。
     hits = set().union(*overlaps.values())
     return {
+        'static_audit': static,
         'status': 'BLOCKED', 'approved': [],
         'review_only': [21], 'variants_to_review': review['diffuse_variants'],
         'distinct_materials': sorted(distinct), 'unknown_materials': unknown,
