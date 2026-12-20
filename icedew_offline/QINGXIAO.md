@@ -32,3 +32,9 @@ existing_counts 只算既有三模式，強度 0 沒有明寫停用條件。id21
 預覽 id21_mirror 僅列本機回報。執行 `python -B -m unittest -v icedew_offline.test_qingxiao_review.MirrorSimulation` 重跑合成案例。mirror.simulate 以排序後的精確 UV0 三角形分組，恰兩個不同面編號且同一已知材質才可判讀一致分類。以所有保留 UV 的一對一排列，取 X 反射後三角點最大歐氏距離的最小值，容差 1e-4。重複角點仍計殘差，退化面不判讀分類。
 
 不同 UV 組逐對做分離軸測試，連邊界接觸也保守標記。此法為小樣本二次時間模擬，不等同格心覆蓋重算，未模擬平鋪與過濾。跨材質、未知分類、衝突、額外重疊均不輸出一致分類。即使同類鏡像也只回報輸入標記一致，始終 review。
+
+## 獨立正面積統計
+
+`mirror.intersection_stats` 接受同材質的 UV 三角形序列。角點排序去重後，以輸入數值的二進位公分母轉整數，剔除零面積。依包圍盒最小 X 排序，淘汰 X 已分離或僅接觸者，再篩 Y 正長度交集。對候選的六條邊法向量要求投影交集皆為正長度。每對只計一次，涉及面按唯一 UV 組計。原 simulate 的邊界待查規則維持不變。
+
+執行 `python -B -m unittest -v icedew_offline.test_qingxiao_review.StrictIntersections`。預覽 id21_mirror.strict_intersections 與 centre_histograms 取自本機回報，後者按解析度與覆蓋層數列占用格數。格心未命中不能排除正面積交疊，統計不作自動放行依據。

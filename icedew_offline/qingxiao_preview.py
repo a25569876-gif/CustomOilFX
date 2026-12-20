@@ -73,6 +73,11 @@ def preview(q, review):
                   grid_size=1024, occupied=152186, multi_covered=152186,
                   peak=6, extra_overlap_risk=True, alpha_identical=False,
                   decision='review')
+    mirror['strict_intersections'] = dict(unique=14836, degenerate=42, nondegenerate=14794,
+                                          aabb_pairs=28877, positive_pairs=37, involved=24)
+    mirror['centre_histograms'] = {
+        '1024': {'2': 152185, '6': 1}, '2048': {'2': 608868}, '4096': {'2': 2436287},
+    }
     if review['triangles'] != 2 * mirror['pairs']:
         raise ValueError('ID 21 三角形數與鏡像摘要不符')
     grids = review['uv0_centres']

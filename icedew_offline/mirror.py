@@ -76,3 +76,62 @@ def simulate(triangles):
                            consistent_class=None if issues else labels[0],
                            issues=issues, decision='review'))
     return report
+
+
+def _positive_area(a, b):
+    """非退化凸三角形在每條邊的法向量上均須有正長度交集。"""
+    for triangle in (a, b):
+        for (x, y), (u, v) in combinations(triangle, 2):
+            dx, dy = y - v, u - x
+            left = [s*dx + t*dy for s, t in a]
+            right = [s*dx + t*dy for s, t in b]
+            if max(left) <= min(right) or max(right) <= min(left):
+                return False
+    return True
+
+
+def intersection_stats(triangles):
+    """統計單一材質的 UV 三角形，保留輸入二進位座標的精確值。"""
+    unique = set()
+    scale = 1
+    for triangle in triangles:
+        points = tuple(tuple(p) for p in triangle)
+        if len(points) != 3 or any(len(p) != 2 for p in points):
+            raise ValueError('需要三個 UV 角點')
+        for point in points:
+            for n in point:
+                if type(n) not in (float, int) or (type(n) is float and not isfinite(n)):
+                    raise ValueError('UV 必須為有限數值')
+                # int 和 float 的分母均為 2 的冪，最大值即公分母。
+                scale = max(scale, n.as_integer_ratio()[1])
+        unique.add(tuple(sorted(points)))
+
+    def integer(n):
+        numerator, denominator = n.as_integer_ratio()
+        return numerator * (scale // denominator)
+
+    boxes = []
+    for points in unique:
+        tri = tuple((integer(x), integer(y)) for x, y in points)
+        (x, y), (u, v), (s, t) = tri
+        if (u-x)*(t-y) == (v-y)*(s-x):
+            continue
+        boxes.append((x, s, min(y, v, t), max(y, v, t), tri))
+
+    active = []
+    involved = set()
+    candidates = hits = 0
+    for box in sorted(boxes):
+        xmin, _, ymin, ymax, tri = box
+        active = [other for other in active if other[1] > xmin]
+        for _, _, low, high, previous in active:
+            if high <= ymin or ymax <= low:
+                continue
+            candidates += 1
+            if _positive_area(previous, tri):
+                hits += 1
+                involved.update((previous, tri))
+        active.append(box)
+    return dict(unique=len(unique), degenerate=len(unique)-len(boxes),
+                nondegenerate=len(boxes), aabb_pairs=candidates,
+                positive_pairs=hits, involved=len(involved))

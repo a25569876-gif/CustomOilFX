@@ -203,3 +203,79 @@ class MirrorSummary(unittest.TestCase):
         self.assertEqual(result['approved'], [])
         with self.assertRaises(ValueError):
             preview(q, dict(DATA, triangles=29670))
+
+
+def clipped_area(a, b):
+    """獨立參考法，以有理數逐邊裁切，再用鞋帶公式判斷面積。"""
+    from fractions import Fraction
+
+    def cross(p, q, r):
+        return (q[0]-p[0])*(r[1]-p[1]) - (q[1]-p[1])*(r[0]-p[0])
+
+    polygon = list(a)
+    if cross(*b) < 0:
+        b = b[::-1]
+    for p, q in zip(b, b[1:] + b[:1]):
+        out = []
+        for s, t in zip(polygon, polygon[1:] + polygon[:1]):
+            ds, dt = cross(p, q, s), cross(p, q, t)
+            if (ds < 0) != (dt < 0):
+                ratio = Fraction(ds, ds-dt)
+                out.append(tuple(x + ratio*(y-x) for x, y in zip(s, t)))
+            if dt >= 0:
+                out.append(t)
+        polygon = out
+    return Fraction(abs(sum(x*v-y*u for (x, y), (u, v) in
+                   zip(polygon, polygon[1:] + polygon[:1]))), 2)
+
+
+class StrictIntersections(unittest.TestCase):
+    def test_shared_edge_and_vertex(self):
+        from .mirror import intersection_stats, _overlap
+        a = ((0, 0), (2, 0), (0, 2))
+        for b in [((0, 2), (2, 0), (2, 2)), ((1, 1), (2, 1), (1, 2)),
+                  ((2, 0), (3, 0), (3, 1))]:
+            self.assertTrue(_overlap(a, b))
+            self.assertEqual(intersection_stats([a, b])['positive_pairs'], 0)
+
+    def test_duplicate_degenerate_and_tiny_overlap(self):
+        from .mirror import intersection_stats
+        a = ((0, 0), (1, 0), (0, 1))
+        b = ((.5, .5-2**-53), (1, 1), (.5, 1))
+        rows = [a, b, a[::-1], ((0, 0), (1, 1), (2, 2)), ((0, 0),)*3]
+        self.assertEqual(intersection_stats(rows), dict(
+            unique=4, degenerate=2, nondegenerate=2, aabb_pairs=1, positive_pairs=1, involved=2))
+
+    def test_exhaustive_clipping(self):
+        from itertools import combinations, product
+        from .mirror import intersection_stats
+        triangles = [t for t in combinations(product(range(3), repeat=2), 3)
+                     if clipped_area(t, t)]
+        self.assertEqual(len(triangles), 76)
+        hits = candidates = 0
+        involved = set()
+        for a, b in combinations(triangles, 2):
+            expected = clipped_area(a, b) > 0
+            self.assertEqual(intersection_stats([a, b])['positive_pairs'], int(expected), (a, b))
+            candidates += all(max(min(x), min(y)) < min(max(x), max(y))
+                              for x, y in zip(zip(*a), zip(*b)))
+            if expected:
+                hits += 1
+                involved.update((a, b))
+        self.assertEqual(intersection_stats(reversed(triangles)), dict(
+            unique=76, degenerate=0, nondegenerate=76, aabb_pairs=candidates,
+            positive_pairs=hits, involved=len(involved)))
+
+    def test_summary(self):
+        from .qingxiao_preview import preview
+        q = json.loads((ROOT / 'qingxiao.json').read_text(encoding='utf8'))
+        m = preview(q, DATA)['id21_mirror']
+        stats = m['strict_intersections']
+        self.assertEqual(stats['nondegenerate'] + stats['degenerate'], m['pairs'])
+        self.assertEqual(stats['unique'], m['pairs'])
+        self.assertEqual((stats['positive_pairs'], stats['involved']), (37, 24))
+        hist = m['centre_histograms']
+        self.assertEqual(sum(hist['1024'].values()), m['occupied'])
+        self.assertEqual(hist['1024']['6'], 1)
+        self.assertEqual(hist['2048'], {'2': 608868})
+        self.assertEqual(hist['4096'], {'2': 2436287})
