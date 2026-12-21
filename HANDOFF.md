@@ -95,3 +95,5 @@ ID 21 鏡像摘要與小樣本模擬見 QINGXIAO.md。下一步需按變體核�
 ## 雙角色 Finish 匯出（4dbaa42 後續）
 
 依 icedew_offline/README.md 執行 generate，僅供本機隔離比對。比對片段 SHA-256、各規則與報表 key、rules、targets、show_hits。珂萊塔原矩陣欄位定義、雙角色舊效果前後摘要及實機 draw 仍缺。清宵不提供匯出。
+
+清宵三配色合成入口見 QINGXIAO.md。真實檢查仍需逐區完整覆蓋組清單、左右方向與材質確認、三配色明確分類及獨立參考。37 對額外交疊不得省略，42 個退化組保持阻擋。43 件 review，清宵不可匯出。

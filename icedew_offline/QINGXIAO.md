@@ -38,3 +38,11 @@ existing_counts 只算既有三模式，強度 0 沒有明寫停用條件。id21
 `mirror.intersection_stats` 接受同材質的 UV 三角形序列。角點排序去重後，以輸入數值的二進位公分母轉整數，剔除零面積。依包圍盒最小 X 排序，淘汰 X 已分離或僅接觸者，再篩 Y 正長度交集。對候選的六條邊法向量要求投影交集皆為正長度。每對只計一次，涉及面按唯一 UV 組計。原 simulate 的邊界待查規則維持不變。
 
 執行 `python -B -m unittest -v icedew_offline.test_qingxiao_review.StrictIntersections`。預覽 id21_mirror.strict_intersections 與 centre_histograms 取自本機回報，後者按解析度與覆蓋層數列占用格數。格心未命中不能排除正面積交疊，統計不作自動放行依據。
+
+## 三配色合成分區檢查
+
+在根目錄執行 `python -B -m icedew_offline.consensus` 查看五個合成案例的 JSON。以 `python -B -m unittest -v icedew_offline.test_qingxiao_review.VariantConsensus` 重跑反例。程式只處理合成標記，不讀貼圖，不用 alpha 或色差推斷皮膚。
+
+evaluate 的 regions 為等權格到完整覆蓋組清單的映射，額外交疊格列出所有組，一格只計一次。清單完整性由輸入提供者確認，無法偵測未列出的幾何。evidence 每組須明確非退化、已確認鏡像，並提供 A/B/C × left/right 六筆標記。每筆都須確認方向及同一材質，且所有覆蓋組一致為 skin 或 non_skin。缺件、混合、未知及衝突都阻擋，即使該格未啟用。
+
+reference 為獨立合成真值，candidate 為啟用格集合。loss_rate 為漏掉的皮膚格除以全部參考皮膚格，leak_rate 為啟用的非皮膚格除以全部參考非皮膚格。unsafe_active 另計未獲一致皮膚標記的啟用格。缺任一參考類別即 BLOCKED，無分母的比率為 null。合成 PASS 要求分類與真值一致、非零覆蓋、零損失及零外洩。這些條件只驗證合成方法，所有結果仍為 review。

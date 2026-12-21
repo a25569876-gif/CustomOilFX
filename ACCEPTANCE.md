@@ -89,3 +89,7 @@ Python 3.12.14。依 QINGXIAO.md 三命令重跑，縮減回歸 16／56 列、�
 ## 4dbaa42 後續 Finish CLI
 
 python -B icedew_offline/verify.py、python -B -m unittest -v test_icedew.FinishExport、python -B -m unittest 均 PASS。匯出 3/3，全套 58/58。隔離暫存目錄與標準輸出一致，兩份 TOML 回讀符合 RC2／RC1。清宵、缺件、型別漂移、覆寫與工作樹內匯出反例均拒絕。靜態 16 組獨立枚舉及 56 列矩陣不含實機驗收，draw NOT RUN。
+
+## 三配色一致性（a99b957 後續）
+
+依 QINGXIAO.md 執行合成案例和專項測試，逐格加總損失、外洩與報表相符。三配色 5/5、清宵 27/27、FinishExport 3/3、全套 63/63 PASS，含零覆蓋拒絕、清宵拒絕匯出。verify.py 16／56 列通過，兩角色 TOML SHA-256 與前輪一致。實際遮罩 BLOCKED，遊戲 NOT RUN。

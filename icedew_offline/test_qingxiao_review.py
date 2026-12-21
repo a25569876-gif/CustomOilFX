@@ -279,3 +279,73 @@ class StrictIntersections(unittest.TestCase):
         self.assertEqual(hist['1024']['6'], 1)
         self.assertEqual(hist['2048'], {'2': 608868})
         self.assertEqual(hist['4096'], {'2': 2436287})
+
+
+class VariantConsensus(unittest.TestCase):
+    def setUp(self):
+        from .consensus import sample
+        self.regions = {'a': ['u'], 'b': ['u', 'v'], 'c': ['w']}
+        self.evidence = {'u': sample('skin'), 'v': sample('skin'), 'w': sample('non_skin')}
+        self.truth = dict(a='skin', b='skin', c='non_skin')
+
+    def check(self, mask='ab'):
+        from .consensus import evaluate
+        result = evaluate(self.regions, self.evidence, self.truth, mask)
+        self.assertEqual(result['decision'], 'review')
+        return result
+
+    def test_all_slots_and_overlap(self):
+        from itertools import product
+        self.assertEqual(self.check()['status'], 'PASS')
+        for owner, variant, side in product('uv', 'ABC', ['left', 'right']):
+            samples = self.evidence[owner]['samples']
+            original = samples.pop((variant, side))
+            self.assertEqual(self.check()['status'], 'BLOCKED')
+            for change in [dict(label='mixed'), dict(label='non_skin'), dict(label=None),
+                           dict(material='other'), dict(material_confirmed=False),
+                           dict(orientation_confirmed=1)]:
+                with self.subTest(owner=owner, variant=variant, side=side, change=change):
+                    samples[variant, side] = dict(original, **change)
+                    report = self.check()
+                    self.assertEqual(report['status'], 'BLOCKED')
+                    self.assertIsNone(report['regions']['b']['label'])
+                    self.assertEqual(report['unsafe_active'], 2 if owner == 'u' else 1)
+            samples[variant, side] = original
+
+    def test_extra_group_and_geometry(self):
+        from .consensus import sample
+        for group in [sample('non_skin'), dict(sample('skin'), degenerate=True),
+                      dict(sample('skin'), mirror_confirmed=False), None]:
+            self.evidence['v'] = group
+            result = self.check('a')
+            self.assertEqual(result['status'], 'BLOCKED')
+            self.assertEqual(result['blocked'], 1)
+        del self.evidence['v']
+        self.assertEqual(self.check()['status'], 'BLOCKED')
+
+    def test_color_is_not_evidence(self):
+        row = self.evidence['u']['samples']['A', 'right']
+        row.update(alpha=1, color_difference=0)
+        self.assertEqual(self.check()['status'], 'PASS')
+        del row['label']
+        self.assertEqual(self.check()['status'], 'BLOCKED')
+
+    def test_loss_spill_and_empty(self):
+        for mask, covered, lost, leaks in [('a', 1, 1, 0), ('abc', 2, 0, 1),
+                                           ('', 0, 2, 0), ('c', 0, 2, 1)]:
+            result = self.check(mask)
+            self.assertEqual(result['status'], 'FAIL')
+            self.assertEqual((result['covered'], result['lost'], result['leaks']),
+                             (covered, lost, leaks))
+            self.assertEqual(result['loss_rate'], lost/2)
+            self.assertEqual(result['leak_rate'], leaks)
+
+    def test_incomplete_domain(self):
+        with self.assertRaises(ValueError):
+            self.check('abcd')
+        self.truth = dict.fromkeys('abc', 'non_skin')
+        self.assertEqual(self.check('')['status'], 'BLOCKED')
+        self.assertIsNone(self.check('')['loss_rate'])
+        del self.truth['a']
+        with self.assertRaises(ValueError):
+            self.check()
